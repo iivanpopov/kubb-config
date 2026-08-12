@@ -1,5 +1,8 @@
 Just a config created to simplify configuration of code-generation with [kubb](https://kubb.dev).
 
+> [!IMPORTANT]
+> HIGHLY OPINIONATED!!!
+
 ## BEFORE
 
 ```ts
