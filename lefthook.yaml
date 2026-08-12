@@ -2,17 +2,17 @@ pre-commit:
   piped: true
   jobs:
     - name: fmt
-      run: nubx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      run: pnpx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
     - name: lint
-      run: nubx oxlint --fix --no-error-on-unmatched-pattern {staged_files}
+      run: pnpx oxlint --fix --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
     - name: build
-      run: nub run build
+      run: pnpm build
 
 prepare-commit-msg:
   commands:
     prepare:
-      run: nub ./scripts/prepare-commit-msg.ts {1}
+      run: node ./scripts/prepare-commit-msg.ts {1}

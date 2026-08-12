@@ -13,25 +13,25 @@ importers:
         version: 5.0.0-beta.106(openapi-types@12.1.3)
       '@kubb/plugin-axios':
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
+        version: 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
       '@kubb/plugin-fetch':
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
+        version: 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
       '@kubb/plugin-react-query':
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
+        version: 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
       '@kubb/plugin-ts':
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)
+        version: 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
       '@kubb/plugin-zod':
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
+        version: 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
       es-toolkit:
         specifier: ^1.50.0
         version: 1.50.0
       kubb:
         specifier: 5.0.0-beta.106
-        version: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+        version: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
     devDependencies:
       '@types/node':
         specifier: ^26.2.0
@@ -111,6 +111,10 @@ packages:
     resolution: {integrity: sha512-nNd4yb21/odY+/SKP0hinSv9Zw3KRYUvw8DIUhjvOUp9xjk52x6FQJDndnsihgWc5z2warHqW1Yzz/vm7zIbiw==}
     engines: {node: '>=22'}
 
+  '@kubb/ast@5.0.0-beta.107':
+    resolution: {integrity: sha512-Ejwa/BZO1fp4Esk+Df214hUN/GiKgSNxGpqgBpVrrU/2PK0lxDkKzjItCVsuavicECNQ+UOyRxeV6Itqvs7PlQ==}
+    engines: {node: '>=22'}
+
   '@kubb/cli@5.0.0-beta.106':
     resolution: {integrity: sha512-0cnHft5Qj0Bm2jfSiI6iS/xBaNnv2Af6IzGwcvp5JljJdhG0eh9CVgQVMJgASr20tWjC+ZYAtHBagVcFGrWJcA==}
     engines: {node: '>=22'}
@@ -128,8 +132,16 @@ packages:
     resolution: {integrity: sha512-XmkvcQ/AHxScyLEc6QEb2xusrlk3KtCc3Wg+3SazSftg7ejKe6QVXhEuURI+07/PvdYJyJG9rnY+p4iZ2dl+BA==}
     engines: {node: '>=22'}
 
+  '@kubb/core@5.0.0-beta.107':
+    resolution: {integrity: sha512-Q6UI1LcQEja2elSWZBOa9T6vjwsDu/vHWrLEg/b0xuksGUkV6Lvm2KC4jlXJbdHuTQE3Ycg1uC7dtcvGWMkrMQ==}
+    engines: {node: '>=22'}
+
   '@kubb/kit@5.0.0-beta.106':
     resolution: {integrity: sha512-aJcvo3oZdUPmhrI4jNd5OVHafm78TNmFLF6ogwYMoXiK338vuRdW3BJJE2vyzG4AWybOWoaPGRTfAbJw85oeVw==}
+    engines: {node: '>=22'}
+
+  '@kubb/kit@5.0.0-beta.107':
+    resolution: {integrity: sha512-LkPvj8v7FhJmYyYszt95mgDRYpuDI/DavvVdEJOJDemIlRCRX0wJJpdp+tD1JtdZbMLBuTHwE5dt2Kj4t2/kUQ==}
     engines: {node: '>=22'}
 
   '@kubb/mcp@5.0.0-beta.106':
@@ -145,6 +157,10 @@ packages:
 
   '@kubb/parser-ts@5.0.0-beta.106':
     resolution: {integrity: sha512-VjR/oFdrHy0+0YC9hetwzXItgfop8+C0r0RCRo3orP47qS0nHvZu+Kbwi9RKm/BFNPEbbyObfAgsQBZ2HY7zeA==}
+    engines: {node: '>=22'}
+
+  '@kubb/parser-ts@5.0.0-beta.107':
+    resolution: {integrity: sha512-yiV5GW/HsP3pWTqoQktOuZU+FfFAM3TWfF25pdOzApTa3Fr0m9sXHESJW8YJ4W+eXw5Wg0559pZRyYegiSjUOA==}
     engines: {node: '>=22'}
 
   '@kubb/plugin-axios@5.0.0-beta.106':
@@ -1364,39 +1380,56 @@ snapshots:
       '@scalar/openapi-upgrader': 0.2.13
       api-ref-bundler: 0.5.1
       yaml: 2.9.0
+    transitivePeerDependencies:
+      - openapi-types
 
   '@kubb/ast@5.0.0-beta.106': {}
 
-  '@kubb/cli@5.0.0-beta.106(@kubb/adapter-oas@5.0.0-beta.106)(@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106))(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/ast@5.0.0-beta.107': {}
+
+  '@kubb/cli@5.0.0-beta.106(@kubb/adapter-oas@5.0.0-beta.106(openapi-types@12.1.3))(@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@7.0.2))':
     dependencies:
       '@clack/prompts': 1.7.0
-      '@kubb/adapter-oas': 5.0.0-beta.106(openapi-types@12.1.3)
       '@kubb/core': 5.0.0-beta.106
-      '@kubb/mcp': 5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
       chokidar: 5.0.0
       gunshi: 0.37.1
       jiti: 2.7.0
       tinyexec: 1.3.0
       unconfig: 7.5.0
+    optionalDependencies:
+      '@kubb/adapter-oas': 5.0.0-beta.106(openapi-types@12.1.3)
+      '@kubb/mcp': 5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@7.0.2)
 
   '@kubb/core@5.0.0-beta.106':
     dependencies:
       '@kubb/ast': 5.0.0-beta.106
+
+  '@kubb/core@5.0.0-beta.107':
+    dependencies:
+      '@kubb/ast': 5.0.0-beta.107
 
   '@kubb/kit@5.0.0-beta.106':
     dependencies:
       '@kubb/ast': 5.0.0-beta.106
       '@kubb/core': 5.0.0-beta.106
 
-  '@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/kit@5.0.0-beta.107':
+    dependencies:
+      '@kubb/ast': 5.0.0-beta.107
+      '@kubb/core': 5.0.0-beta.107
+
+  '@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@7.0.2)':
     dependencies:
       '@kubb/adapter-oas': 5.0.0-beta.106(openapi-types@12.1.3)
       '@kubb/core': 5.0.0-beta.106
       '@kubb/renderer-jsx': 5.0.0-beta.106
-      '@tmcp/adapter-valibot': 0.1.6(tmcp@1.19.4)(valibot@1.4.2(typescript@6.0.3))
-      '@tmcp/transport-stdio': 0.4.3(tmcp@1.19.4)(typescript@6.0.3)
-      tmcp: 1.19.4(typescript@6.0.3)
-      valibot: 1.4.2(typescript@6.0.3)
+      '@tmcp/adapter-valibot': 0.1.6(tmcp@1.19.4(typescript@7.0.2))(valibot@1.4.2(typescript@7.0.2))
+      '@tmcp/transport-stdio': 0.4.3(tmcp@1.19.4(typescript@7.0.2))
+      tmcp: 1.19.4(typescript@7.0.2)
+      valibot: 1.4.2(typescript@7.0.2)
+    transitivePeerDependencies:
+      - openapi-types
+      - typescript
 
   '@kubb/parser-md@5.0.0-beta.106':
     dependencies:
@@ -1408,37 +1441,42 @@ snapshots:
       '@kubb/kit': 5.0.0-beta.106
       typescript: 6.0.3
 
-  '@kubb/plugin-axios@5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/parser-ts@5.0.0-beta.107':
     dependencies:
-      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)
-      '@kubb/plugin-zod': 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
-      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/kit': 5.0.0-beta.107
+      typescript: 6.0.3
+
+  '@kubb/plugin-axios@5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))':
+    dependencies:
+      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
+      '@kubb/plugin-zod': 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
+      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
 
   '@kubb/plugin-barrel@5.0.0-beta.106(@kubb/core@5.0.0-beta.106)':
     dependencies:
       '@kubb/ast': 5.0.0-beta.106
       '@kubb/core': 5.0.0-beta.106
 
-  '@kubb/plugin-fetch@5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/plugin-fetch@5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))':
     dependencies:
-      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)
-      '@kubb/plugin-zod': 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
-      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
+      '@kubb/plugin-zod': 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
+      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
 
-  '@kubb/plugin-react-query@5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/plugin-react-query@5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))':
     dependencies:
-      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)
-      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/plugin-ts': 5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))
+      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
 
-  '@kubb/plugin-ts@5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)':
+  '@kubb/plugin-ts@5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))':
     dependencies:
-      '@kubb/parser-ts': 5.0.0-beta.106
-      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/parser-ts': 5.0.0-beta.107
+      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
       typescript: 6.0.3
 
-  '@kubb/plugin-zod@5.0.0-beta.106(kubb@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)':
+  '@kubb/plugin-zod@5.0.0-beta.106(kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2))':
     dependencies:
-      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3)
+      kubb: 5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2)
 
   '@kubb/renderer-jsx@5.0.0-beta.106':
     dependencies:
@@ -1659,16 +1697,16 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@tmcp/adapter-valibot@0.1.6(tmcp@1.19.4)(valibot@1.4.2(typescript@6.0.3))':
+  '@tmcp/adapter-valibot@0.1.6(tmcp@1.19.4(typescript@7.0.2))(valibot@1.4.2(typescript@7.0.2))':
     dependencies:
       '@standard-schema/spec': 1.1.0
-      '@valibot/to-json-schema': 1.7.1(valibot@1.4.2(typescript@6.0.3))
-      tmcp: 1.19.4(typescript@6.0.3)
-      valibot: 1.4.2(typescript@6.0.3)
+      '@valibot/to-json-schema': 1.7.1(valibot@1.4.2(typescript@7.0.2))
+      tmcp: 1.19.4(typescript@7.0.2)
+      valibot: 1.4.2(typescript@7.0.2)
 
-  '@tmcp/transport-stdio@0.4.3(tmcp@1.19.4)(typescript@6.0.3)':
+  '@tmcp/transport-stdio@0.4.3(tmcp@1.19.4(typescript@7.0.2))':
     dependencies:
-      tmcp: 1.19.4(typescript@6.0.3)
+      tmcp: 1.19.4(typescript@7.0.2)
 
   '@types/json-schema@7.0.15': {}
 
@@ -1736,9 +1774,9 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@valibot/to-json-schema@1.7.1(valibot@1.4.2(typescript@6.0.3))':
+  '@valibot/to-json-schema@1.7.1(valibot@1.4.2(typescript@7.0.2))':
     dependencies:
-      valibot: 1.4.2(typescript@6.0.3)
+      valibot: 1.4.2(typescript@7.0.2)
 
   '@yuku-codegen/binding-android-arm64@0.8.4':
     optional: true
@@ -1815,7 +1853,7 @@ snapshots:
   '@yuku-toolchain/types@0.8.4': {}
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
-    dependencies:
+    optionalDependencies:
       ajv: 8.20.0
 
   ajv@8.20.0:
@@ -1862,7 +1900,7 @@ snapshots:
       fast-string-width: 3.0.2
 
   fdir@6.5.0(picomatch@4.0.5):
-    dependencies:
+    optionalDependencies:
       picomatch: 4.0.5
 
   get-tsconfig@5.0.0-beta.5:
@@ -1891,19 +1929,19 @@ snapshots:
 
   jsonpointer@5.0.1: {}
 
-  kubb@5.0.0-beta.106(openapi-types@12.1.3)(typescript@6.0.3):
+  kubb@5.0.0-beta.106(openapi-types@12.1.3)(rolldown@1.2.3)(typescript@7.0.2):
     dependencies:
       '@kubb/adapter-oas': 5.0.0-beta.106(openapi-types@12.1.3)
       '@kubb/ast': 5.0.0-beta.106
-      '@kubb/cli': 5.0.0-beta.106(@kubb/adapter-oas@5.0.0-beta.106)(@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106))(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/cli': 5.0.0-beta.106(@kubb/adapter-oas@5.0.0-beta.106(openapi-types@12.1.3))(@kubb/mcp@5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@7.0.2))
       '@kubb/core': 5.0.0-beta.106
       '@kubb/kit': 5.0.0-beta.106
-      '@kubb/mcp': 5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@6.0.3)
+      '@kubb/mcp': 5.0.0-beta.106(@kubb/renderer-jsx@5.0.0-beta.106)(openapi-types@12.1.3)(typescript@7.0.2)
       '@kubb/parser-md': 5.0.0-beta.106
       '@kubb/parser-ts': 5.0.0-beta.106
       '@kubb/plugin-barrel': 5.0.0-beta.106(@kubb/core@5.0.0-beta.106)
       '@kubb/renderer-jsx': 5.0.0-beta.106
-      unplugin-kubb: 5.0.0-beta.106(@kubb/core@5.0.0-beta.106)(openapi-types@12.1.3)
+      unplugin-kubb: 5.0.0-beta.106(@kubb/core@5.0.0-beta.106)(openapi-types@12.1.3)(rolldown@1.2.3)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@nuxt/kit'
@@ -1911,8 +1949,10 @@ snapshots:
       - '@rspack/core'
       - bun-types-no-globals
       - esbuild
+      - openapi-types
       - rolldown
       - rollup
+      - typescript
       - unloader
       - vite
       - webpack
@@ -2000,8 +2040,6 @@ snapshots:
       '@oxlint-tsgolint/win32-x64': 7.0.2001
 
   oxlint@1.78.0(oxlint-tsgolint@7.0.2001):
-    dependencies:
-      oxlint-tsgolint: 7.0.2001
     optionalDependencies:
       '@oxlint/binding-android-arm-eabi': 1.78.0
       '@oxlint/binding-android-arm64': 1.78.0
@@ -2022,6 +2060,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.78.0
       '@oxlint/binding-win32-ia32-msvc': 1.78.0
       '@oxlint/binding-win32-x64-msvc': 1.78.0
+      oxlint-tsgolint: 7.0.2001
 
   picocolors@1.1.1: {}
 
@@ -2041,10 +2080,11 @@ snapshots:
       get-tsconfig: 5.0.0-beta.5
       obug: 2.1.4
       rolldown: 1.2.3
-      typescript: 7.0.2
       yuku-ast: 0.8.4
       yuku-codegen: 0.8.4
       yuku-parser: 0.8.4
+    optionalDependencies:
+      typescript: 7.0.2
     transitivePeerDependencies:
       - oxc-resolver
 
@@ -2081,13 +2121,15 @@ snapshots:
 
   tinypool@2.1.0: {}
 
-  tmcp@1.19.4(typescript@6.0.3):
+  tmcp@1.19.4(typescript@7.0.2):
     dependencies:
       '@standard-schema/spec': 1.1.0
       json-rpc-2.0: 1.7.1
       sqids: 0.3.0
       uri-template-matcher: 1.1.2
-      valibot: 1.4.2(typescript@6.0.3)
+      valibot: 1.4.2(typescript@7.0.2)
+    transitivePeerDependencies:
+      - typescript
 
   tree-kill@1.2.2: {}
 
@@ -2106,9 +2148,10 @@ snapshots:
       tinyexec: 1.3.0
       tinyglobby: 0.2.17
       tree-kill: 1.2.2
-      typescript: 7.0.2
       unconfig-core: 7.5.0
       verkit: 0.3.2
+    optionalDependencies:
+      typescript: 7.0.2
     transitivePeerDependencies:
       - '@typescript/native-preview'
       - '@volar/typescript'
@@ -2157,35 +2200,34 @@ snapshots:
 
   undici@6.28.0: {}
 
-  unplugin-kubb@5.0.0-beta.106(@kubb/core@5.0.0-beta.106)(openapi-types@12.1.3):
+  unplugin-kubb@5.0.0-beta.106(@kubb/core@5.0.0-beta.106)(openapi-types@12.1.3)(rolldown@1.2.3):
     dependencies:
       '@kubb/adapter-oas': 5.0.0-beta.106(openapi-types@12.1.3)
       '@kubb/core': 5.0.0-beta.106
       '@kubb/parser-ts': 5.0.0-beta.106
       '@kubb/plugin-barrel': 5.0.0-beta.106(@kubb/core@5.0.0-beta.106)
-      unplugin: 3.3.0
+      unplugin: 3.3.0(rolldown@1.2.3)
+    optionalDependencies:
+      rolldown: 1.2.3
     transitivePeerDependencies:
-      - '@farmfe/core'
       - '@rspack/core'
       - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
+      - openapi-types
       - unloader
-      - vite
-      - webpack
 
-  unplugin@3.3.0:
+  unplugin@3.3.0(rolldown@1.2.3):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       picomatch: 4.0.5
       webpack-virtual-modules: 0.6.2
+    optionalDependencies:
+      rolldown: 1.2.3
 
   uri-template-matcher@1.1.2: {}
 
-  valibot@1.4.2(typescript@6.0.3):
-    dependencies:
-      typescript: 6.0.3
+  valibot@1.4.2(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
 
   verkit@0.3.2: {}
 
