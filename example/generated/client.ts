@@ -3,26 +3,26 @@
 * Do not edit manually.
 */
 
-import type { Options, RequestResult } from './.kubb/client'
+import type { Options, Unwrappable, RequestResult } from './.kubb/client'
 import type { CreatePetOptions, CreatePetResponses, GetPetsOptions, GetPetsResponses } from './types'
-import { client } from './.kubb/client'
+import { client, withUnwrap } from './.kubb/client'
 
 /**
  * @summary List all pets
  * {@link /api/pets}
  */
-export function GetPets<ThrowOnError extends boolean = true>(options: Options<GetPetsOptions, ThrowOnError> = {}): Promise<RequestResult<GetPetsResponses, ThrowOnError>> {
+export function GetPets<ThrowOnError extends boolean = true>(options: Options<GetPetsOptions, ThrowOnError> = {}): Unwrappable<RequestResult<GetPetsResponses, ThrowOnError>> {
   const { client: request = client, ...config } = options
 
-  return request({ method: 'GET', url: '/api/pets', ...config }) as Promise<RequestResult<GetPetsResponses, ThrowOnError>>
+  return withUnwrap(request({ method: 'GET', url: '/api/pets', ...config, throwOnError: config.throwOnError ?? true }) as Promise<RequestResult<GetPetsResponses, ThrowOnError>>)
 }
 
 /**
  * @summary Create a pet
  * {@link /api/pets}
  */
-export function CreatePet<ThrowOnError extends boolean = true>(options: Options<CreatePetOptions, ThrowOnError>): Promise<RequestResult<CreatePetResponses, ThrowOnError>> {
+export function CreatePet<ThrowOnError extends boolean = true>(options: Options<CreatePetOptions, ThrowOnError>): Unwrappable<RequestResult<CreatePetResponses, ThrowOnError>> {
   const { client: request = client, ...config } = options
 
-  return request({ method: 'POST', url: '/api/pets', ...config }) as Promise<RequestResult<CreatePetResponses, ThrowOnError>>
+  return withUnwrap(request({ method: 'POST', url: '/api/pets', ...config, throwOnError: config.throwOnError ?? true }) as Promise<RequestResult<CreatePetResponses, ThrowOnError>>)
 }

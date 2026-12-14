@@ -17,8 +17,7 @@ export function GetPetsQueryOptions(config: Partial<Omit<RequestConfig, 'path' |
   return queryOptions<GetPetsStatus200, ResponseErrorConfig<Error>, GetPetsStatus200, typeof queryKey>({
    queryKey,
    queryFn: async ({ signal }) => {
-      const { data } = await GetPets({ ...config, signal: config.signal ?? signal, throwOnError: true })
-      return data
+      return GetPets({ ...config, signal: config.signal ?? signal, throwOnError: true }).unwrap()
    },
   })
 }

@@ -6,7 +6,7 @@
 import * as z from 'zod'
 
 export const pet = z.object({
-  id: z.bigint(),
+  id: z.coerce.bigint(),
   name: z.string(),
 })
 
@@ -29,7 +29,13 @@ export const GetPetsOptions = z.object({
 
 export type GetPetsOptionsType = z.infer<typeof GetPetsOptions>
 
-export const CreatePetStatus201 = z.any()
+export const GetPetsResponses = z.object({
+  '200': GetPetsStatus200,
+})
+
+export type GetPetsResponsesType = z.infer<typeof GetPetsResponses>
+
+export const CreatePetStatus201 = z.unknown()
 
 export type CreatePetStatus201Type = z.infer<typeof CreatePetStatus201>
 
@@ -49,3 +55,9 @@ export const CreatePetOptions = z.object({
 })
 
 export type CreatePetOptionsType = z.infer<typeof CreatePetOptions>
+
+export const CreatePetResponses = z.object({
+  '201': CreatePetStatus201,
+})
+
+export type CreatePetResponsesType = z.infer<typeof CreatePetResponses>

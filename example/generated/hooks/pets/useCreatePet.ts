@@ -15,8 +15,7 @@ export function CreatePetMutationOptions<TContext = unknown>(config: Partial<Omi
   return mutationOptions<CreatePetStatus201, ResponseErrorConfig<Error>, CreatePetOptions, TContext>({
     mutationKey,
     mutationFn: async({ body }) => {
-      const { data } = await CreatePet({ ...config, body, throwOnError: true })
-      return data
+      return CreatePet({ ...config, body, throwOnError: true }).unwrap()
     },
   })
 }

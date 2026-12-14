@@ -10,5 +10,7 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "types": ["node"]
-  }
+  },
+  "include": ["src", "scripts"],
+  "exclude": ["dist", "example/generated"]
 }

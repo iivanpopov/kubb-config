@@ -31,7 +31,7 @@ export type GetPetsResponses = {
 */
 export type GetPetsResponse = GetPetsStatus200;
 
-export type CreatePetStatus201 = any;
+export type CreatePetStatus201 = unknown;
 
 export type CreatePetBody = pet;
 

@@ -112,7 +112,7 @@ function processPlugin(plugin: Plugin, config: UserConfig): KubbPlugin | undefin
 export function defineConfig(
   config: UserConfig,
   overrides: Omit<KubbConfig, 'input' | 'output'> = {},
-): ReturnType<typeof _defineConfig> {
+): KubbConfig {
   const plugins: KubbPlugin[] = compact([
     buildPlugin(pluginTs, config, { output: { path: './types.ts' } }, {}),
     processClient(config.client, config),

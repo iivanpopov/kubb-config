@@ -1,6 +1,7 @@
+import type { HeadersInit, PathParamStyle, PathSerializer, RequestBody, Serializers, Styles } from './serializers'
+import type { StandardSchemaValidator } from './standardSchema'
 import { applyHeaderStyles, defaultBodySerializer, defaultPathSerializer, defaultQuerySerializer, isDefaultJsonBody, serializeCookies } from './serializers'
-import type { HeadersInit, PathParamStyle, PathSerializer, Serializers, Styles } from './serializers'
-import { type StandardSchemaValidator, validateStandardSchema } from './standardSchema.ts'
+import { ParseError, validateStandardSchema } from './standardSchema'
 
 /**
  * HTTP status codes treated as a success, everything else is an error.
@@ -83,6 +84,48 @@ export type RequestResult<TResponses, ThrowOnError extends boolean = true, TRequ
     : ResultUnion<TResponses, TRequest, TResponse>
 
 /**
+ * A `RequestResult` promise with an extra `unwrap()` method that resolves to the success body.
+ */
+export type Unwrappable<T extends { data: unknown; error: unknown }> = Promise<T> & {
+  unwrap: () => Promise<Extract<T, { error: undefined }>['data']>
+}
+
+/**
+ * Attaches `unwrap()` to a result promise, which rejects with `error` when the result carried one.
+ *
+ * @example Full result
+ * `const { data, error } = await getPetById({ path: { petId: 1 } })`
+ *
+ * @example Success body only
+ * `const pet = await getPetById({ path: { petId: 1 } }).unwrap()`
+ */
+export function withUnwrap<T extends { data: unknown; error: unknown }>(promise: Promise<T>): Unwrappable<T> {
+  const unwrappable = promise as Unwrappable<T>
+  unwrappable.unwrap = () =>
+    promise.then((result) => {
+      if (result.error !== undefined) throw result.error
+      return result.data as Extract<T, { error: undefined }>['data']
+    })
+  return unwrappable
+}
+
+/**
+ * The shape a generated operation returns with `returnType: 'data'`: the success body when
+ * `throwOnError` is true, or the full `RequestResult` when it is false.
+ */
+export type UnwrappedResult<TResponses, ThrowOnError extends boolean = true, TRequest = Request, TResponse = Response> = ThrowOnError extends true
+  ? RequestResult<TResponses, true, TRequest, TResponse>['data']
+  : RequestResult<TResponses, ThrowOnError, TRequest, TResponse>
+
+/**
+ * Returns the success body when `throwOnError` is true, or the full result when it is false.
+ * Backs generated operations with `returnType: 'data'`.
+ */
+export function unwrapResult<T extends { data: unknown; error: unknown }>(promise: Promise<T>, throwOnError: boolean | undefined): Promise<T | T['data']> {
+  return promise.then((result) => ((throwOnError ?? true) ? result.data : result))
+}
+
+/**
  * The data-shaped keys of the grouped options object, which `Options` re-adds typed per operation.
  */
 export type DataShape = { body?: unknown; cookies?: unknown; headers?: unknown; path?: unknown; query?: unknown }
@@ -98,7 +141,7 @@ export type Deserializer<T = unknown> = (raw: unknown, contentType: string) => T
 /**
  * Serializes a request body for a single media type, registered per content type as a codec's `serialize` to encode formats the default serializer does not handle.
  */
-export type ContentBodySerializer = (body: unknown, contentType?: string) => BodyInit | undefined
+export type ContentBodySerializer = (body: unknown, contentType?: string) => RequestBody | undefined
 
 /**
  * A per-content-type codec registered on `codecs`, keyed by content type. `serialize` encodes the
@@ -122,6 +165,25 @@ export type ContentType = string | { request?: string; response?: string }
  * non-2xx call does not throw).
  */
 export type Validator<T = unknown> = StandardSchemaValidator<T>
+
+/**
+ * The failing body and the call it came from, handed to `onValidationError` alongside the `ParseError`.
+ * `direction` says which slot rejected it: the request body, the success body, or the error body.
+ */
+export type ValidationErrorContext = {
+  value: unknown
+  direction: 'request' | 'response' | 'error'
+  method?: string
+  url?: string
+  status?: number
+}
+
+/**
+ * Decides what a failed validation does. Returning nothing rethrows the `ParseError`; returning
+ * `{ value }` resolves the call with that value instead, so a drifted body can be reported and still
+ * delivered. The box keeps an explicit `{ value: undefined }` substitution distinct from declining.
+ */
+export type ValidationErrorHandler = (error: ParseError, context: ValidationErrorContext) => { value: unknown } | void | Promise<{ value: unknown } | void>
 
 /**
  * A resolved security scheme carried on each generated call's `security` array and passed to the `auth` resolver.
@@ -155,12 +217,12 @@ export type RequestConfig<TBody = unknown, TRequest = Request, TResponse = Respo
   baseURL?: string
   url?: string
   method?: 'GET' | 'PUT' | 'PATCH' | 'POST' | 'DELETE' | 'OPTIONS' | 'HEAD'
-  path?: Record<string, unknown>
+  path?: unknown
   query?: unknown
   params?: unknown
-  cookies?: Record<string, unknown>
+  cookies?: unknown
   body?: TBody
-  headers?: HeadersInit
+  headers?: unknown
   styles?: Styles
   signal?: AbortSignal
   credentials?: RequestCredentials
@@ -173,6 +235,7 @@ export type RequestConfig<TBody = unknown, TRequest = Request, TResponse = Respo
   serializer?: Serializers
   codecs?: Record<string, Codec>
   validator?: { request?: Validator; response?: Validator; error?: Validator }
+  onValidationError?: ValidationErrorHandler
   security?: Array<Auth>
   auth?: AuthResolver
 }
@@ -202,6 +265,7 @@ export type ClientConfig<TRequest = Request, TResponse = Response> = {
   transport?: Transport<TRequest, TResponse>
   serializer?: Serializers
   codecs?: Record<string, Codec>
+  onValidationError?: ValidationErrorHandler
   auth?: AuthResolver
 }
 
@@ -212,7 +276,7 @@ export type ResolvedRequest = {
   url: string
   method: string
   headers: Record<string, string>
-  body?: BodyInit
+  body?: RequestBody
   signal?: AbortSignal
   credentials?: RequestCredentials
   options?: FetchOptions
@@ -249,25 +313,25 @@ export type CallResult<TRequest = Request, TResponse = Response> = {
   response: TResponse
 }
 
-export type InterceptorFn<T> = (value: T) => T | Promise<T>
+export type InterceptorFn<T, TContext = never> = (value: T, context?: TContext) => T | Promise<T>
 
 /**
  * A single interceptor channel with a transport-agnostic `use` / `eject` / `update` API.
  */
-export type InterceptorStack<T> = {
-  use: (fn: InterceptorFn<T>) => number
+export type InterceptorStack<T, TContext = never> = {
+  use: (fn: InterceptorFn<T, TContext>) => number
   eject: (id: number) => void
-  update: (id: number, fn: InterceptorFn<T>) => void
-  run: (value: T) => Promise<T>
+  update: (id: number, fn: InterceptorFn<T, TContext>) => void
+  run: (value: T, context?: TContext) => Promise<T>
 }
 
 /**
  * The three interceptor channels every client instance exposes.
  */
 export type Interceptors<TRequest = Request, TResponse = Response> = {
-  request: InterceptorStack<ResolvedRequest>
-  response: InterceptorStack<TransportResult<unknown, TRequest, TResponse>>
-  error: InterceptorStack<ResponseError<unknown, TRequest, TResponse>>
+  request: InterceptorStack<ResolvedRequest, RequestConfig<unknown, TRequest, TResponse>>
+  response: InterceptorStack<TransportResult<unknown, TRequest, TResponse>, RequestConfig<unknown, TRequest, TResponse>>
+  error: InterceptorStack<ResponseError<unknown, TRequest, TResponse>, RequestConfig<unknown, TRequest, TResponse>>
 }
 
 /**
@@ -294,8 +358,21 @@ export class ResponseError<TError = unknown, TRequest = Request, TResponse = Res
   request: TRequest
   response: TResponse
 
-  constructor(config: { data: TError; status: number; statusText: string; contentType?: string; request: TRequest; response: TResponse }) {
-    super(`Request failed with status ${config.status}${config.statusText ? ` ${config.statusText}` : ''}`)
+  constructor(config: {
+    data: TError
+    status: number
+    statusText: string
+    contentType?: string
+    request: TRequest
+    response: TResponse
+    method?: string
+    url?: string
+  }) {
+    // The query and hash are left out: sensitive query parameters or fragments must not reach logs.
+    const cleanUrl = config.url?.split(/[?#]/)[0]
+    const target = [config.method, cleanUrl].filter(Boolean).join(' ')
+    const statusText = config.statusText?.trim()
+    super(`${target ? `${target} failed` : 'Request failed'} with status ${config.status}${statusText ? ` ${statusText}` : ''}`)
     this.name = 'ResponseError'
     this.data = config.data
     this.status = config.status
@@ -303,6 +380,13 @@ export class ResponseError<TError = unknown, TRequest = Request, TResponse = Res
     this.contentType = config.contentType
     this.request = config.request
     this.response = config.response
+  }
+
+  /**
+   * Matches on `name`, not `instanceof`: every generated client bundles its own `ResponseError` class.
+   */
+  static is(error: unknown): error is ResponseError<unknown, unknown, unknown> {
+    return error instanceof Error && error.name === 'ResponseError'
   }
 }
 
@@ -358,8 +442,8 @@ function serializeUrl({
 /**
  * Creates a transport-agnostic interceptor channel that runs interceptors in registration order.
  */
-export function createInterceptorStack<T>(): InterceptorStack<T> {
-  let entries: Array<{ id: number; fn: InterceptorFn<T> }> = []
+export function createInterceptorStack<T, TContext = never>(): InterceptorStack<T, TContext> {
+  let entries: Array<{ id: number; fn: InterceptorFn<T, TContext> }> = []
   let counter = 0
   return {
     use(fn) {
@@ -374,10 +458,10 @@ export function createInterceptorStack<T>(): InterceptorStack<T> {
       const entry = entries.find((item) => item.id === id)
       if (entry) entry.fn = fn
     },
-    async run(value) {
+    async run(value, context) {
       let result = value
       for (const entry of entries) {
-        result = await entry.fn(result)
+        result = await entry.fn(result, context)
       }
       return result
     },
@@ -405,20 +489,37 @@ export async function resolveAuth(params: {
       if (scheme.in === 'query') {
         if (query[name] === undefined) query[name] = token
       } else if (scheme.in === 'cookie') {
-        headers.Cookie = [headers.Cookie, `${name}=${token}`].filter(Boolean).join('; ')
+        headers['Cookie'] = [headers['Cookie'], `${name}=${token}`].filter(Boolean).join('; ')
       } else if (!hasHeader(headers, name)) {
         headers[name] = token
       }
     } else if (!hasHeader(headers, 'Authorization')) {
-      headers.Authorization = scheme.scheme === 'basic' ? `Basic ${btoa(token)}` : `Bearer ${token}`
+      headers['Authorization'] = scheme.scheme === 'basic' ? `Basic ${btoa(token)}` : `Bearer ${token}`
     }
     return
   }
 }
 
-async function runValidator<T>(validator: Validator<T> | undefined, value: T): Promise<T> {
+async function runValidator<T>({
+  validator,
+  value,
+  context,
+  onValidationError,
+}: {
+  validator: Validator<T> | undefined
+  value: T
+  context: Omit<ValidationErrorContext, 'value'>
+  onValidationError: ValidationErrorHandler | undefined
+}): Promise<T> {
   if (!validator) return value
-  return validateStandardSchema(validator, value)
+  try {
+    return await validateStandardSchema(validator, value)
+  } catch (error) {
+    if (!onValidationError || !(error instanceof ParseError)) throw error
+    const handled = await onValidationError(error, { ...context, value })
+    if (!handled) throw error
+    return handled.value as T
+  }
 }
 
 /**
@@ -473,7 +574,7 @@ async function resolveRequest<TBody, TRequest, TResponse>({
   const { querySerializer, bodySerializer, pathSerializer } = resolveSerializers({ config, requestConfig })
   const codecs = { ...config.codecs, ...requestConfig.codecs }
 
-  const headers = mergeHeaders(config.headers, applyHeaderStyles(requestConfig.headers, requestConfig.styles?.header))
+  const headers = mergeHeaders(config.headers, applyHeaderStyles(requestConfig.headers as HeadersInit | undefined, requestConfig.styles?.header))
   const { request: requestContentTypeOption, response: responseContentType } = resolveContentType(requestConfig.contentType)
   const requestContentType = requestContentTypeOption ?? getHeader(headers, 'content-type')
   if (responseContentType && !hasHeader(headers, 'accept')) {
@@ -490,11 +591,16 @@ async function resolveRequest<TBody, TRequest, TResponse>({
   })
 
   if (requestConfig.cookies) {
-    const cookie = serializeCookies(requestConfig.cookies, requestConfig.styles?.cookie)
-    if (cookie) headers.Cookie = [headers.Cookie, cookie].filter(Boolean).join('; ')
+    const cookie = serializeCookies(requestConfig.cookies as Record<string, unknown>, requestConfig.styles?.cookie)
+    if (cookie) headers['Cookie'] = [headers['Cookie'], cookie].filter(Boolean).join('; ')
   }
 
-  const validatedBody = await runValidator(requestConfig.validator?.request, requestConfig.body)
+  const validatedBody = await runValidator({
+    validator: requestConfig.validator?.request,
+    value: requestConfig.body,
+    context: { direction: 'request', method: requestConfig.method, url: requestConfig.url },
+    onValidationError: requestConfig.onValidationError ?? config.onValidationError,
+  })
   const requestContentTypeBase = baseContentType(requestContentType)
   const contentCodec = requestContentTypeBase ? codecs[requestContentTypeBase] : undefined
   const usesDefaultBodySerializer = !contentCodec?.serialize && bodySerializer === defaultBodySerializer
@@ -514,7 +620,7 @@ async function resolveRequest<TBody, TRequest, TResponse>({
 
   const url = serializeUrl({
     parts: [requestConfig.baseURL ?? config.baseURL, requestConfig.url],
-    pathParams: requestConfig.path ?? {},
+    pathParams: (requestConfig.path ?? {}) as Record<string, unknown>,
     search: querySerializer(query, requestConfig.styles?.query),
     pathSerializer,
     pathStyles: requestConfig.styles?.path,
@@ -544,16 +650,22 @@ async function resolveRequest<TBody, TRequest, TResponse>({
  */
 async function settleResult<TRequest, TResponse>({
   result,
+  request,
   codecs,
   throwOnError,
   validator,
+  onValidationError,
   errorInterceptors,
+  requestConfig,
 }: {
   result: TransportResult<unknown, TRequest, TResponse>
+  request: ResolvedRequest
   codecs: Record<string, Codec>
   throwOnError: boolean
   validator: { response?: Validator; error?: Validator } | undefined
-  errorInterceptors: InterceptorStack<ResponseError<unknown, TRequest, TResponse>>
+  onValidationError: ValidationErrorHandler | undefined
+  errorInterceptors: InterceptorStack<ResponseError<unknown, TRequest, TResponse>, RequestConfig<unknown, TRequest, TResponse>>
+  requestConfig: RequestConfig<unknown, TRequest, TResponse>
 }): Promise<CallResult<TRequest, TResponse>> {
   const isSuccess = result.status >= 200 && result.status < 300
   const contentType = result.contentType ?? getResponseContentType(result.headers)
@@ -563,12 +675,24 @@ async function settleResult<TRequest, TResponse>({
     if (codec?.deserialize) decoded = await codec.deserialize(result.data, contentType)
   }
 
+  const validationContext = { method: request.method, url: request.url, status: result.status }
+
   if (isSuccess) {
-    const data = await runValidator(validator?.response, decoded)
+    const data = await runValidator({
+      validator: validator?.response,
+      value: decoded,
+      context: { direction: 'response', ...validationContext },
+      onValidationError,
+    })
     return { status: result.status, data, error: undefined, contentType, request: result.request, response: result.response }
   }
 
-  const error = await runValidator(validator?.error, decoded)
+  const error = await runValidator({
+    validator: validator?.error,
+    value: decoded,
+    context: { direction: 'error', ...validationContext },
+    onValidationError,
+  })
   if (throwOnError) {
     const responseError = new ResponseError({
       data: error,
@@ -577,8 +701,10 @@ async function settleResult<TRequest, TResponse>({
       contentType,
       request: result.request,
       response: result.response,
+      method: request.method,
+      url: request.url,
     })
-    await errorInterceptors.run(responseError)
+    await errorInterceptors.run(responseError, requestConfig)
     throw responseError
   }
   return { status: result.status, data: undefined, error, contentType, request: result.request, response: result.response }
@@ -594,24 +720,27 @@ export function createClientCore<TRequest = Request, TResponse = Response>(
   let config: ClientConfig<TRequest, TResponse> = { ...initialConfig }
 
   const interceptors: Interceptors<TRequest, TResponse> = {
-    request: createInterceptorStack<ResolvedRequest>(),
-    response: createInterceptorStack<TransportResult<unknown, TRequest, TResponse>>(),
-    error: createInterceptorStack<ResponseError<unknown, TRequest, TResponse>>(),
+    request: createInterceptorStack<ResolvedRequest, RequestConfig<unknown, TRequest, TResponse>>(),
+    response: createInterceptorStack<TransportResult<unknown, TRequest, TResponse>, RequestConfig<unknown, TRequest, TResponse>>(),
+    error: createInterceptorStack<ResponseError<unknown, TRequest, TResponse>, RequestConfig<unknown, TRequest, TResponse>>(),
   }
 
   const client = (async <TBody = unknown>(requestConfig: RequestConfig<TBody, TRequest, TResponse>): Promise<CallResult<TRequest, TResponse>> => {
     const transport = requestConfig.transport ?? config.transport ?? defaultTransport
     const { request, codecs } = await resolveRequest({ config, requestConfig })
 
-    const resolvedRequest = await interceptors.request.run(request)
-    const result = await interceptors.response.run(await transport(resolvedRequest))
+    const resolvedRequest = await interceptors.request.run(request, requestConfig)
+    const result = await interceptors.response.run(await transport(resolvedRequest), requestConfig)
 
     return settleResult({
       result,
+      request: resolvedRequest,
       codecs,
       throwOnError: requestConfig.throwOnError ?? config.throwOnError ?? true,
       validator: requestConfig.validator,
+      onValidationError: requestConfig.onValidationError ?? config.onValidationError,
       errorInterceptors: interceptors.error,
+      requestConfig,
     })
   }) as ClientInstance<TRequest, TResponse>
 
@@ -625,7 +754,7 @@ export function createClientCore<TRequest = Request, TResponse = Response>(
     const query: Record<string, unknown> = { ...((requestConfig.query ?? requestConfig.params) as Record<string, unknown> | undefined) }
     return serializeUrl({
       parts: [requestConfig.baseURL ?? config.baseURL, requestConfig.url],
-      pathParams: requestConfig.path ?? {},
+      pathParams: (requestConfig.path ?? {}) as Record<string, unknown>,
       search: querySerializer(query, requestConfig.styles?.query),
       pathSerializer,
       pathStyles: requestConfig.styles?.path,
@@ -816,4 +945,5 @@ export async function toEventStream<TData = unknown>(result: Promise<{ data: unk
 export const client = createClientCore({ defaultTransport })
 
 export const createClient = (config?: Parameters<typeof client.createClient>[0]) => client.createClient(config)
+
 client.setConfig({ baseURL: "https://api.example.com" })
